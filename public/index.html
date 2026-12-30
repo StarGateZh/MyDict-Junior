@@ -1,0 +1,372 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#2563eb">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="英语复习">
+  <link rel="icon" href="/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="/favicon.ico" sizes="32x32">
+  <link rel="apple-touch-icon" href="/apple-touch-icon.png">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <title>MyDict Junior · 1990 初级英语复习导航与微卡片</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <div id="app" class="app-shell">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="brand" role="button" tabindex="0" id="brandHomeBtn" title="返回复习导航首页">
+          <span class="brand-mark">M</span>
+          <span class="brand-text">MyDict <small>1990复习</small></span>
+        </div>
+
+        <nav class="nav-tabs" aria-label="主功能切换">
+          <button class="nav-tab active" data-view="nav" id="tabBtnNav">课本复习</button>
+          <button class="nav-tab" data-view="en" id="tabBtnEn">英语查词</button>
+          <button class="nav-tab" data-view="zh" id="tabBtnZh">汉语词典</button>
+          <button class="nav-tab" data-view="cards" id="tabBtnCards">
+            微卡片
+            <span class="badge hidden" id="dueBadge">0</span>
+          </button>
+        </nav>
+
+        <div class="topbar-actions">
+          <button class="icon-btn font-btn" id="fontSizeBtn" title="切换正文字号（标准 / 舒适 / 大字护眼）" aria-label="切换字号">A</button>
+          <button class="icon-btn" id="themeToggleBtn" title="切换浅色 / 深色护眼模式" aria-label="切换主题">◐</button>
+          <button class="icon-btn" id="settingsBtn" title="系统状态与导出备份" aria-label="设置与备份">⚙</button>
+        </div>
+      </div>
+    </header>
+
+    <main class="main-wrap">
+      <!-- View 0: 1990s Fuzhou Junior English Review Navigator -->
+      <section id="view-nav" class="view active">
+        <div class="era-hero">
+          <div class="era-hero-top">
+            <div>
+              <span class="era-kicker">致 1977 年福州校园记忆 · 零门槛重温</span>
+              <h1 class="era-title" id="navEraTitle">1990 初中英语时光机 · 词句语法复习导航</h1>
+              <p class="era-desc" id="navEraDesc">从当年初一「This is a pen」与字母音标出发，按 6 个阶梯顺一遍基础词汇、核心时态语法与例句，再平滑连上今日工作与电脑生活新义。</p>
+            </div>
+            <div class="era-progress-box">
+              <div class="era-progress-num" id="navProgressNum">0 / 6 关已复习</div>
+              <div class="progress-track"><div class="progress-fill" id="navProgressFill" style="width:0%"></div></div>
+            </div>
+          </div>
+
+          <div class="unit-rail" id="unitRail" role="tablist" aria-label="复习关卡切换"></div>
+        </div>
+
+        <div id="unitStage" class="unit-stage"></div>
+      </section>
+
+      <!-- View 1: English Lookup -->
+      <section id="view-en" class="view hidden">
+        <div class="search-card">
+          <form id="enSearchForm" class="search-box-wrap" autocomplete="off">
+            <span class="search-icon">⌕</span>
+            <input
+              id="enSearchInput"
+              class="search-input"
+              type="search"
+              placeholder="输入英文单词、短语或中文反查（如 pen / save / 钢笔）..."
+              aria-label="英语查词输入"
+            >
+            <button type="button" id="enClearBtn" class="clear-btn hidden" aria-label="清空">✕</button>
+            <button type="submit" class="search-submit">查词</button>
+          </form>
+          <div id="enSuggestList" class="suggest-dropdown hidden" role="listbox"></div>
+        </div>
+
+        <div id="enRecentWrap" class="recent-wrap hidden">
+          <span class="recent-label">最近查询：</span>
+          <div id="enRecentChips" class="recent-chips"></div>
+        </div>
+
+        <div id="enEmptyState" class="empty-hero">
+          <p class="hero-title">查一词 · 温旧意 · 通新义</p>
+          <p class="hero-sub">精选《新概念英语句库》《朗道英汉/汉英》《新东方词根词缀》，优先展示简洁基础义与课本例句，一键制成微卡片。</p>
+          <div class="sample-chips" id="enSampleChips">
+            <button type="button" class="chip" data-q="pen">pen (第一课)</button>
+            <button type="button" class="chip" data-q="book">book (读书/预订)</button>
+            <button type="button" class="chip" data-q="go">go (went/gone)</button>
+            <button type="button" class="chip" data-q="save">save (救/保存)</button>
+            <button type="button" class="chip" data-q="window">window (窗/窗口)</button>
+            <button type="button" class="chip" data-q="address">address (地址/网址)</button>
+          </div>
+        </div>
+
+        <div id="enResultArea" class="hidden"></div>
+      </section>
+
+      <!-- View 2: Chinese Dictionary -->
+      <section id="view-zh" class="view hidden">
+        <div class="search-card">
+          <form id="zhSearchForm" class="search-box-wrap" autocomplete="off">
+            <span class="search-icon">文</span>
+            <input
+              id="zhSearchInput"
+              class="search-input"
+              type="search"
+              placeholder="输入汉字或词语（如 切磋 / 学习 / 榕城）..."
+              aria-label="汉语词典输入"
+            >
+            <button type="button" id="zhClearBtn" class="clear-btn hidden" aria-label="清空">✕</button>
+            <button type="submit" class="search-submit">查字词</button>
+          </form>
+        </div>
+
+        <div id="zhStatusBanner" class="notice-banner hidden"></div>
+
+        <div id="zhEmptyState" class="empty-hero">
+          <p class="hero-title">汉语字词典</p>
+          <p class="hero-sub">收录《现代汉语词典》《超级新华字典》，中英双语切换随时对照。</p>
+          <div class="sample-chips" id="zhSampleChips">
+            <button type="button" class="chip" data-q="学">学</button>
+            <button type="button" class="chip" data-q="切磋">切磋</button>
+            <button type="button" class="chip" data-q="温故知新">温故知新</button>
+            <button type="button" class="chip" data-q="福州">福州</button>
+          </div>
+        </div>
+
+        <div id="zhResultArea" class="hidden"></div>
+      </section>
+
+      <!-- View 3: MicroCards Review & Library -->
+      <section id="view-cards" class="view hidden">
+        <div class="cards-toolbar">
+          <div class="seg-control">
+            <button type="button" class="seg-btn active" data-sub="review" id="subReviewBtn">
+              翻转复习 <span id="subDueCount"></span>
+            </button>
+            <button type="button" class="seg-btn" data-sub="list" id="subListBtn">
+              全部卡片
+            </button>
+          </div>
+          <div class="toolbar-right-btns">
+            <button type="button" class="ghost-btn" id="batchImportBtn">⚡ 批量速记制卡</button>
+            <button type="button" class="primary-btn" id="newCardBtn">+ 新建卡片</button>
+          </div>
+        </div>
+
+        <div id="cardsReviewPane">
+          <div class="filter-bar" id="reviewTagBar"></div>
+          <div id="reviewStage"></div>
+        </div>
+
+        <div id="cardsListPane" class="hidden">
+          <div class="summary-bar" id="cardsSummaryBar">
+            <div class="summary-stats" id="cardsSummaryStats">加载中...</div>
+            <button type="button" class="tiny-btn" id="toggleBulkModeBtn">☑ 批量整理</button>
+          </div>
+
+          <div class="bulk-bar hidden" id="bulkActionBar">
+            <span id="bulkSelectedCount">已选 0 张</span>
+            <div class="bulk-btns">
+              <button type="button" class="tiny-btn" id="bulkSelectAllBtn">全选当前</button>
+              <button type="button" class="tiny-btn" id="bulkTagBtn">+ 加标签</button>
+              <button type="button" class="tiny-btn" id="bulkResetDueBtn">↺ 设为今日复习</button>
+              <button type="button" class="tiny-btn del" id="bulkDeleteBtn">删除所选</button>
+            </div>
+          </div>
+
+          <div class="list-filters">
+            <input id="cardSearchInput" class="mini-input" type="search" placeholder="筛选单词、旧意、新意、类比或标签...">
+            <select id="cardStatusSelect" class="mini-select" aria-label="复习状态筛选">
+              <option value="all">全部状态</option>
+              <option value="due">今日待复习</option>
+              <option value="mastered">已掌握 (间隔≥6天)</option>
+            </select>
+            <select id="cardTagSelect" class="mini-select" aria-label="标签筛选">
+              <option value="">全部标签</option>
+            </select>
+          </div>
+          <div id="cardsGrid" class="cards-grid"></div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <!-- Create / Edit MicroCard Modal -->
+  <div id="cardModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="cardModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="cardModalTitle">制作为微卡片 · 旧词新义桥接</h2>
+        <button type="button" class="icon-btn" id="closeCardModalBtn" aria-label="关闭">✕</button>
+      </div>
+      <form id="cardForm" class="modal-body">
+        <input type="hidden" id="cardEditId">
+
+        <div id="cardDictRefBox" class="dict-ref-box hidden">
+          <div class="dict-ref-head">
+            <span>词典释义速览</span>
+            <div class="dict-ref-actions">
+              <button type="button" class="tiny-btn" id="fillOldFromRefBtn">填入「旧意」</button>
+              <button type="button" class="tiny-btn hidden" id="fillExFromRefBtn">填入「例句」</button>
+            </div>
+          </div>
+          <p id="cardDictRefText" class="dict-ref-text"></p>
+        </div>
+
+        <div class="form-row-2">
+          <label class="field">
+            <span>单词 / 短语 *</span>
+            <input id="cardWordInput" type="text" required placeholder="例如：save">
+          </label>
+          <label class="field">
+            <span>音标（留空自动匹配词库）</span>
+            <input id="cardPhoneticInput" type="text" placeholder="例如：seiv">
+          </label>
+        </div>
+
+        <label class="field">
+          <span>旧意（初中课本基础意思） *</span>
+          <input id="cardOldInput" type="text" required placeholder="例如：挽救、救人、省钱">
+        </label>
+
+        <label class="field">
+          <span>新意（现代生活 / 电脑工作意思） *</span>
+          <input id="cardNewInput" type="text" required placeholder="例如：保存文件（Save）">
+        </label>
+
+        <label class="field">
+          <span>记忆提示（生活类比）</span>
+          <textarea id="cardMnemonicInput" rows="2" placeholder="例如：把写好的内容从断电消失的险境中抢救并存到硬盘里"></textarea>
+        </label>
+
+        <label class="field">
+          <span>例句（可选）</span>
+          <input id="cardExampleInput" type="text" placeholder="例如：Remember to save your changes before closing.">
+        </label>
+
+        <div class="field">
+          <span>场景标签（逗号分隔，可点选快捷标签）</span>
+          <input id="cardTagsInput" type="text" placeholder="例如：初三衔接, 旧词新意">
+          <div class="quick-tags" id="quickTagsWrap">
+            <button type="button" class="qtag" data-tag="初一复习">初一复习</button>
+            <button type="button" class="qtag" data-tag="初二复习">初二复习</button>
+            <button type="button" class="qtag" data-tag="初三复习">初三复习</button>
+            <button type="button" class="qtag" data-tag="旧词新意">旧词新意</button>
+            <button type="button" class="qtag" data-tag="日常">日常</button>
+          </div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="ghost-btn" id="cancelCardBtn">取消</button>
+          <button type="submit" class="primary-btn" id="saveCardBtn">保存微卡片</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Smart Batch Paste Import Modal -->
+  <div id="batchModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="batchModalTitle">
+    <div class="modal-panel wide">
+      <div class="modal-head">
+        <h2 id="batchModalTitle">⚡ 批量速记制卡（笔记 / 表格一键导入）</h2>
+        <button type="button" class="icon-btn" id="closeBatchModalBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="batch-guide">
+          <strong>直接粘贴即可（自动识别 3 种格式，音标自动补全）：</strong>
+          <ul>
+            <li><code>save | 挽救、省钱 | 保存文件 | 把文字从断电险境里救下来 | 旧词新意</code></li>
+            <li><code>window / 常见旧意：教室窗户 → 这里的意思：电脑软件窗口</code></li>
+            <li><code>pen | 钢笔</code>（极简双列）</li>
+          </ul>
+        </div>
+
+        <label class="field">
+          <span>粘贴文本（每行一张卡片，支持 Markdown 表格 / Excel 粘贴）</span>
+          <textarea id="batchPasteInput" rows="6" placeholder="示例：
+book | 读书、课本 | 预订车票酒店 | 把名字记入预约簿 | 日常"></textarea>
+        </label>
+
+        <div class="form-row-2">
+          <label class="field">
+            <span>统一追加标签（可选）</span>
+            <input id="batchDefaultTagsInput" type="text" placeholder="例如：初一复习, 常用">
+          </label>
+          <label class="field">
+            <span>遇到已存在的单词</span>
+            <select id="batchDuplicateSelect" class="mini-select">
+              <option value="skip">跳过旧卡（不覆盖）</option>
+              <option value="merge">更新文案（保留复习进度）</option>
+            </select>
+          </label>
+        </div>
+
+        <div id="batchPreviewWrap" class="batch-preview hidden">
+          <div class="batch-preview-head" id="batchPreviewCount"></div>
+          <div class="batch-preview-list" id="batchPreviewList"></div>
+        </div>
+
+        <div class="modal-foot">
+          <button type="button" class="ghost-btn" id="cancelBatchBtn">取消</button>
+          <button type="button" class="primary-btn" id="submitBatchBtn" disabled>导入 0 张微卡片</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Settings & Export Backup Modal -->
+  <div id="settingsModal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h2 id="settingsModalTitle">设置与数据冷备份</h2>
+        <button type="button" class="icon-btn" id="closeSettingsBtn" aria-label="关闭">✕</button>
+      </div>
+      <div class="modal-body">
+        <div class="status-box" id="systemStatusBox">正在检测数据库连接状态...</div>
+
+        <div class="backup-section">
+          <h3>微卡片导出与恢复</h3>
+          <p class="muted">微卡片实时保存在托管数据库（`micro_cards`）。<b>JSON</b> 用于无损备份与迁移；<b>Markdown 表格</b> 便于随时导出阅读。</p>
+          <div class="backup-actions">
+            <button type="button" class="primary-btn" id="exportJsonBtn">⬇ 导出 JSON 备份</button>
+            <button type="button" class="ghost-btn" id="exportMdBtn">📝 导出 Markdown 表格</button>
+            <label class="ghost-btn file-btn">
+              ⬆ 导入 JSON 恢复
+              <input type="file" id="importJsonInput" accept="application/json,.json" hidden>
+            </label>
+          </div>
+          <label class="inline-check">
+            <input type="checkbox" id="importReplaceCheck">
+            <span>导入 JSON 前清空现有卡片（不勾选则按单词合并更新）</span>
+          </label>
+        </div>
+
+        <div class="backup-section">
+          <h3>日常效率技巧</h3>
+          <p class="muted">• 查词与复习页面右上角可随时切换 <b>A / A+ / A++</b> 大字护眼模式。</p>
+          <p class="muted">• 手机浏览器点「添加到主屏幕」，即可全屏单手刷微卡片（直达 <code>/?view=cards</code>）。</p>
+        </div>
+
+        <div id="authSettingsSection" class="backup-section hidden">
+          <h3>访问保护</h3>
+          <button type="button" class="danger-btn" id="logoutBtn">锁定并退出登录</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Password Lock Overlay -->
+  <div id="authOverlay" class="auth-overlay hidden">
+    <form id="authForm" class="auth-box">
+      <div class="brand-mark lg">M</div>
+      <h2>MyDict Junior 访问解锁</h2>
+      <p class="muted">已开启私人访问保护，请输入密码后进入复习站。</p>
+      <input id="authPasswordInput" type="password" class="search-input" placeholder="输入访问密码" required>
+      <p id="authErrorMsg" class="error-text hidden"></p>
+      <button type="submit" class="primary-btn full">解锁进入</button>
+    </form>
+  </div>
+
+  <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>

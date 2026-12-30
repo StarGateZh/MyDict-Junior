@@ -1,0 +1,44 @@
+{
+  "dict_dir": "D:\\antigravity\\MyDict\\Dict",
+  "output_dir": "data",
+  "shard_max_rows": 500000,
+  "en_dictionaries": [
+    {
+      "filename": "New Concept English Sentence.ld2",
+      "source_name": "新概念英语句库",
+      "priority": 5,
+      "enabled": true,
+      "core_rule": "all"
+    },
+    {
+      "filename": "Langdao E-C Dictionary.ld2",
+      "source_name": "朗道英汉词典",
+      "priority": 10,
+      "enabled": true,
+      "core_rule": "ec_practical"
+    },
+    {
+      "filename": "New Oriental Dictionary of English Roots & Affixes.ld2",
+      "source_name": "新东方词根词缀",
+      "priority": 20,
+      "enabled": true,
+      "core_rule": "all"
+    },
+    {
+      "filename": "Langdao C-E Dictionary.ld2",
+      "source_name": "朗道汉英词典",
+      "priority": 30,
+      "enabled": true,
+      "core_rule": "ce_practical"
+    }
+  ],
+  "zh_dictionaries": [
+    {
+      "filename": "汉语\\Modern Chinese Dictionary.ld2",
+      "source_name": "现代汉语词典",
+      "priority": 10,
+      "enabled": true,
+      "core_rule": "all"
+    }
+  ]
+}

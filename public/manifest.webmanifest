@@ -1,0 +1,29 @@
+{
+  "name": "MyDict Junior · 1990 初级英语复习与微卡片",
+  "short_name": "英语复习",
+  "description": "面向 1990 年代初中英语教材重温的零广告词典、语法例句导航与 SM-2 微卡片站",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#f8f6f2",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any"
+    }
+  ]
+}
