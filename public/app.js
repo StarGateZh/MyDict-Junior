@@ -2,12 +2,14 @@ const state = {
   view: "nav",
   navStage: "junior",
   activeGradeId: "j1a",
+  activeSeniorGradeId: "s1a",
   wordViewMode: "cards",
   wordFilter: "all",
   curriculumFindQuery: "",
   cardsSub: "review",
   curriculum: null,
   activeUnitId: "u1",
+  activeSeniorUnitId: "s1",
   unitSubTab: "words",
   doneUnits: new Set(),
   quizResults: {},
@@ -298,6 +300,51 @@ function switchView(view, updateUrlState = true) {
 }
 
 /* ==================== Staged English Review Navigator ==================== */
+function getStageUnits(stage = state.navStage) {
+  const data = state.curriculum;
+  if (!data) return [];
+  return stage === "senior" ? data.senior?.units || [] : data.units || [];
+}
+
+function getStageGrades(stage = state.navStage) {
+  const data = state.curriculum;
+  if (!data) return [];
+  return stage === "senior" ? data.senior?.grades || [] : data.grades || [];
+}
+
+function getStageGradeId(stage = state.navStage) {
+  return stage === "senior" ? state.activeSeniorGradeId : state.activeGradeId;
+}
+
+function setStageGradeId(stage, gradeId) {
+  if (stage === "senior") state.activeSeniorGradeId = gradeId;
+  else state.activeGradeId = gradeId;
+}
+
+function getStageUnitId(stage = state.navStage) {
+  return stage === "senior" ? state.activeSeniorUnitId : state.activeUnitId;
+}
+
+function setStageUnitId(stage, unitId) {
+  if (stage === "senior") state.activeSeniorUnitId = unitId;
+  else state.activeUnitId = unitId;
+}
+
+function getCurrentStageUnit(stage = state.navStage) {
+  const units = getStageUnits(stage);
+  const id = getStageUnitId(stage);
+  return units.find((u) => u.id === id) || units[0] || null;
+}
+
+function findUnitAcrossStages(unitId, preferredStage = "") {
+  const order = preferredStage === "senior" ? ["senior", "junior"] : ["junior", "senior"];
+  for (const st of order) {
+    const unit = getStageUnits(st).find((u) => u.id === unitId);
+    if (unit) return { stage: st, unit };
+  }
+  return null;
+}
+
 async function loadCurriculum() {
   try {
     const data = await apiFetch("/api/curriculum");
@@ -309,6 +356,14 @@ async function loadCurriculum() {
       state.activeUnitId = activeUnit.id;
       if (state.activeGradeId !== "all" && activeUnit.gradeId) {
         state.activeGradeId = activeUnit.gradeId;
+      }
+    }
+    const seniorUnits = data.senior?.units || [];
+    const activeSenior = seniorUnits.find((u) => u.id === state.activeSeniorUnitId) || seniorUnits[0];
+    if (activeSenior) {
+      state.activeSeniorUnitId = activeSenior.id;
+      if (state.activeSeniorGradeId !== "all" && activeSenior.gradeId) {
+        state.activeSeniorGradeId = activeSenior.gradeId;
       }
     }
     renderCurriculum();
@@ -395,49 +450,27 @@ function renderPhoneticsStage(data) {
   `;
 }
 
-function renderSeniorPreviewStage(data) {
-  const sp = data.seniorPreview || {};
-  const modulesHtml = (sp.plannedModules || [])
-    .map(
-      (m) => `
-      <article class="grammar-card">
-        <h3>${escapeHtml(m.name)}</h3>
-        <p class="grammar-rule" style="margin:0;">${escapeHtml(m.topics)}</p>
-      </article>
-    `
-    )
-    .join("");
-
-  return `
-    <div class="unit-card">
-      <div class="unit-card-head">
-        <div>
-          <span class="unit-era-badge">第二阶段路线图</span>
-          <h2 class="unit-head-title">${escapeHtml(sp.title || "高中英语全套复习（高一至高三）")}</h2>
-          <p class="muted" style="margin:0;font-size:13px;">${escapeHtml(sp.subtitle || "")}</p>
-        </div>
-        <div class="unit-actions">
-          <button type="button" class="ghost-btn" data-back-phonetics="1">复习 48 个音标</button>
-          <button type="button" class="primary-btn" data-back-junior="1">继续复习初中 28 关</button>
-        </div>
-      </div>
-      <div class="grammar-list">${modulesHtml}</div>
-    </div>
-  `;
-}
-
 function renderCurriculumFindResults(data) {
   const box = $("curriculumFindResults");
   if (!box) return;
   const q = state.curriculumFindQuery.trim().toLowerCase();
-  if (!q || !data?.units?.length) {
+  const pool = [
+    ...(data?.senior?.units || []).map((u) => ({ stage: "senior", badge: "高中", unit: u })),
+    ...(data?.units || []).map((u) => ({ stage: "junior", badge: "初中", unit: u })),
+  ];
+  const ordered = state.navStage === "senior" ? pool : [
+    ...(data?.units || []).map((u) => ({ stage: "junior", badge: "初中", unit: u })),
+    ...(data?.senior?.units || []).map((u) => ({ stage: "senior", badge: "高中", unit: u })),
+  ];
+  if (!q || !ordered.length) {
     box.classList.add("hidden");
     box.innerHTML = "";
     return;
   }
 
   const hits = [];
-  for (const u of data.units) {
+  for (const item of ordered) {
+    const u = item.unit;
     const matchedWord = (u.words || []).find(
       (w) =>
         w.word.toLowerCase().includes(q) ||
@@ -454,6 +487,8 @@ function renderCurriculumFindResults(data) {
       matchedGrammar
     ) {
       hits.push({
+        stage: item.stage,
+        badge: item.badge,
         unit: u,
         reason: matchedWord
           ? `词：${matchedWord.word}`
@@ -462,7 +497,7 @@ function renderCurriculumFindResults(data) {
           : u.title,
       });
     }
-    if (hits.length >= 12) break;
+    if (hits.length >= 14) break;
   }
 
   box.classList.remove("hidden");
@@ -473,8 +508,8 @@ function renderCurriculumFindResults(data) {
   box.innerHTML = hits
     .map(
       (h) => `
-      <button type="button" class="chip find-chip" data-find-unit="${escapeHtml(h.unit.id)}">
-        <b>${escapeHtml(h.unit.gradeLabel)} · ${escapeHtml(h.unit.step)}</b>
+      <button type="button" class="chip find-chip" data-find-unit="${escapeHtml(h.unit.id)}" data-find-stage="${escapeHtml(h.stage)}">
+        <b>${escapeHtml(h.badge)} · ${escapeHtml(h.unit.gradeLabel)} · ${escapeHtml(h.unit.step)}</b>
         <span>${escapeHtml(h.reason)}</span>
       </button>
     `
@@ -486,43 +521,69 @@ function renderCurriculum() {
   const data = state.curriculum;
   if (!data || !data.units?.length) return;
 
-  const total = data.units.length;
-  const doneCount = data.units.filter((u) => state.doneUnits.has(u.id)).length;
-  $("navProgressNum").textContent = `${doneCount} / ${total} 关已复习`;
-  $("navProgressFill").style.width = `${Math.round((doneCount / total) * 100)}%`;
-  const subEl = $("navProgressSub");
-  if (subEl) {
-    const phCount = (data.phonetics?.groups || []).reduce((acc, g) => acc + (g.items?.length || 0), 0) || 48;
-    subEl.textContent = `${phCount} 音标 · ${data.totalWords || 0} 核心词`;
-  }
+  const juniorUnits = data.units || [];
+  const seniorUnits = data.senior?.units || [];
+  const allUnits = [...juniorUnits, ...seniorUnits];
+  const allDone = allUnits.filter((u) => state.doneUnits.has(u.id)).length;
+  const phCount = (data.phonetics?.groups || []).reduce((acc, g) => acc + (g.items?.length || 0), 0) || 48;
 
   const stageJuniorBtn = $("stageBtnJunior");
   if (stageJuniorBtn) {
-    stageJuniorBtn.textContent = `📘 初中全套 (${total}关 · ${data.totalWords || 0}词)`;
+    stageJuniorBtn.textContent = `📘 初中全套 (${juniorUnits.length}关 · ${data.totalWords || 0}词)`;
+  }
+  const stageSeniorBtn = $("stageBtnSenior");
+  if (stageSeniorBtn) {
+    const sWords = data.senior?.totalWords || 0;
+    stageSeniorBtn.textContent = `📗 高中全套 (${seniorUnits.length}关 · ${sWords}词)`;
   }
 
   document.querySelectorAll("[data-nav-stage]").forEach((btn) => {
     btn.classList.toggle("active", btn.dataset.navStage === state.navStage);
   });
-  $("juniorNavControls")?.classList.toggle("hidden", state.navStage !== "junior");
 
+  const isUnitStage = state.navStage === "junior" || state.navStage === "senior";
+  $("juniorNavControls")?.classList.toggle("hidden", !isUnitStage);
+
+  const subEl = $("navProgressSub");
   if (state.navStage === "phonetics") {
+    $("navEraTitle").textContent = "国际音标与自然拼读基础";
+    $("navEraDesc").textContent = "从 20 个元音 + 28 个辅音到高频自然拼读规律，支持美音 / 英音 / 慢速对照跟读。";
+    $("navProgressNum").textContent = `总 ${allDone} / ${allUnits.length} 关已复习`;
+    $("navProgressFill").style.width = `${allUnits.length ? Math.round((allDone / allUnits.length) * 100) : 0}%`;
+    if (subEl) subEl.textContent = `${phCount} 音标 · ${data.totalAllWords || data.totalWords || 0} 全阶段核心词`;
     $("unitStage").innerHTML = renderPhoneticsStage(data);
     return;
   }
-  if (state.navStage === "senior") {
-    $("unitStage").innerHTML = renderSeniorPreviewStage(data);
-    return;
+
+  const stageUnits = state.navStage === "senior" ? seniorUnits : juniorUnits;
+  const stageTotal = stageUnits.length || 1;
+  const stageDone = stageUnits.filter((u) => state.doneUnits.has(u.id)).length;
+  const stagePrefix = state.navStage === "senior" ? "高中" : "初中";
+
+  $("navEraTitle").textContent = state.navStage === "senior"
+    ? data.senior?.title || "高中英语全套分级复习"
+    : data.eraTitle || "英语课本分级复习导航 · 初中至高中全套";
+  $("navEraDesc").textContent = state.navStage === "senior"
+    ? data.senior?.desc || ""
+    : data.eraDesc || "";
+  $("navProgressNum").textContent = `${stagePrefix} ${stageDone} / ${stageUnits.length} 关（总 ${allDone}/${allUnits.length}）`;
+  $("navProgressFill").style.width = `${Math.round((stageDone / stageTotal) * 100)}%`;
+  if (subEl) {
+    subEl.textContent =
+      state.navStage === "senior"
+        ? `高中 ${data.senior?.totalWords || 0} 核心词 · ${data.senior?.totalGrammar || 0} 语法 · ${data.senior?.totalQuiz || 0} 测验`
+        : `初中 ${data.totalWords || 0} 词 + 高中 ${data.senior?.totalWords || 0} 词（共 ${data.totalAllWords || data.totalWords || 0} 词）`;
   }
 
-  // Junior High semester tabs
-  const grades = data.grades || [];
+  // Semester tabs (Junior or Senior)
+  const grades = getStageGrades();
+  const activeGradeId = getStageGradeId();
   const gradeBarEl = $("gradeBar");
   if (gradeBarEl) {
     const gradePills = grades.map((g) => {
-      const gUnits = data.units.filter((u) => u.gradeId === g.id);
+      const gUnits = stageUnits.filter((u) => u.gradeId === g.id);
       const gDone = gUnits.filter((u) => state.doneUnits.has(u.id)).length;
-      const isAct = state.activeGradeId === g.id;
+      const isAct = activeGradeId === g.id;
       return `
         <button type="button" class="grade-pill ${isAct ? "active" : ""}" data-grade-id="${escapeHtml(g.id)}" title="${escapeHtml(g.desc || "")}">
           ${escapeHtml(g.label)} <small>${gDone}/${gUnits.length}</small>
@@ -530,8 +591,8 @@ function renderCurriculum() {
       `;
     });
     gradePills.push(`
-      <button type="button" class="grade-pill ${state.activeGradeId === "all" ? "active" : ""}" data-grade-id="all">
-        全部 <small>${total}</small>
+      <button type="button" class="grade-pill ${activeGradeId === "all" ? "active" : ""}" data-grade-id="all">
+        全部 <small>${stageUnits.length}</small>
       </button>
     `);
     gradeBarEl.innerHTML = gradePills.join("");
@@ -539,14 +600,15 @@ function renderCurriculum() {
 
   renderCurriculumFindResults(data);
 
+  const activeUnitId = getStageUnitId();
   const visibleUnits =
-    state.activeGradeId === "all"
-      ? data.units
-      : data.units.filter((u) => u.gradeId === state.activeGradeId);
+    activeGradeId === "all"
+      ? stageUnits
+      : stageUnits.filter((u) => u.gradeId === activeGradeId);
 
   $("unitRail").innerHTML = visibleUnits
     .map((u) => {
-      const isActive = u.id === state.activeUnitId;
+      const isActive = u.id === activeUnitId;
       const isDone = state.doneUnits.has(u.id);
       return `
         <button type="button" class="unit-pill ${isActive ? "active" : ""} ${isDone ? "done" : ""}" data-unit-id="${escapeHtml(u.id)}">
@@ -557,10 +619,13 @@ function renderCurriculum() {
     })
     .join("");
 
-  const unitIdx = data.units.findIndex((u) => u.id === state.activeUnitId);
-  const unit = (unitIdx >= 0 ? data.units[unitIdx] : data.units[0]);
-  const prevUnit = unitIdx > 0 ? data.units[unitIdx - 1] : null;
-  const nextUnit = unitIdx >= 0 && unitIdx < data.units.length - 1 ? data.units[unitIdx + 1] : null;
+  const foundIdx = stageUnits.findIndex((u) => u.id === activeUnitId);
+  const unitIdx = foundIdx >= 0 ? foundIdx : 0;
+  const unit = stageUnits[unitIdx];
+  if (!unit) return;
+  if (unit.id !== activeUnitId) setStageUnitId(state.navStage, unit.id);
+  const prevUnit = unitIdx > 0 ? stageUnits[unitIdx - 1] : null;
+  const nextUnit = unitIdx < stageUnits.length - 1 ? stageUnits[unitIdx + 1] : null;
   const isDone = state.doneUnits.has(unit.id);
   const savedSet = new Set(state.cards.map((c) => c.word.trim().toLowerCase()));
 
@@ -879,14 +944,15 @@ function renderEnResult() {
   let html = "";
 
   if (jh) {
+    const stageBadge = jh.stage === "senior" ? "📗 高中课本关联" : "📘 初中课本关联";
     html += `
       <div class="junior-hint-banner">
         <div>
-          <strong>📚 课本分级关联（${escapeHtml(jh.gradeLabel ? `${jh.gradeLabel} · ${jh.step}` : jh.step)}）</strong>：
+          <strong>${stageBadge}（${escapeHtml(jh.gradeLabel ? `${jh.gradeLabel} · ${jh.step}` : jh.step)}）</strong>：
           ${escapeHtml(jh.old_meaning)} → <b>${escapeHtml(jh.new_meaning)}</b>
           ${jh.example ? `<div class="muted" style="margin-top:2px;">例句：${escapeHtml(jh.example)}</div>` : ""}
         </div>
-        <button type="button" class="tiny-btn" data-jump-unit="${escapeHtml(jh.unitId)}">回到${escapeHtml(jh.step)}复习</button>
+        <button type="button" class="tiny-btn" data-jump-unit="${escapeHtml(jh.unitId)}" data-jump-stage="${escapeHtml(jh.stage || "junior")}">回到${escapeHtml(jh.step)}复习</button>
       </div>
     `;
   }
@@ -1728,8 +1794,10 @@ function bindEvents() {
   // Curriculum Navigator clicks
   $("navStageBar")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-nav-stage]");
-    if (btn) {
+    if (btn && btn.dataset.navStage !== state.navStage) {
       state.navStage = btn.dataset.navStage;
+      state.unitSubTab = "words";
+      state.wordFilter = "all";
       renderCurriculum();
     }
   });
@@ -1737,13 +1805,16 @@ function bindEvents() {
   $("gradeBar")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-grade-id]");
     if (!btn) return;
-    state.activeGradeId = btn.dataset.gradeId;
-    if (state.activeGradeId !== "all") {
-      const firstInGrade = state.curriculum?.units?.find((u) => u.gradeId === state.activeGradeId);
+    const stage = state.navStage === "senior" ? "senior" : "junior";
+    const gradeId = btn.dataset.gradeId;
+    setStageGradeId(stage, gradeId);
+    if (gradeId !== "all") {
+      const units = getStageUnits(stage);
+      const firstInGrade = units.find((u) => u.gradeId === gradeId);
       if (firstInGrade) {
-        const curr = state.curriculum?.units?.find((u) => u.id === state.activeUnitId);
-        if (!curr || curr.gradeId !== state.activeGradeId) {
-          state.activeUnitId = firstInGrade.id;
+        const curr = units.find((u) => u.id === getStageUnitId(stage));
+        if (!curr || curr.gradeId !== gradeId) {
+          setStageUnitId(stage, firstInGrade.id);
           state.unitSubTab = "words";
           state.wordFilter = "all";
         }
@@ -1760,11 +1831,13 @@ function bindEvents() {
   $("curriculumFindResults")?.addEventListener("click", (e) => {
     const btn = e.target.closest("[data-find-unit]");
     if (!btn) return;
-    const unit = state.curriculum?.units?.find((u) => u.id === btn.dataset.findUnit);
-    if (!unit) return;
-    state.navStage = "junior";
-    state.activeUnitId = unit.id;
-    if (state.activeGradeId !== "all" && unit.gradeId) state.activeGradeId = unit.gradeId;
+    const resolved = findUnitAcrossStages(btn.dataset.findUnit, btn.dataset.findStage || "");
+    if (!resolved) return;
+    state.navStage = resolved.stage;
+    setStageUnitId(resolved.stage, resolved.unit.id);
+    if (getStageGradeId(resolved.stage) !== "all" && resolved.unit.gradeId) {
+      setStageGradeId(resolved.stage, resolved.unit.gradeId);
+    }
     state.unitSubTab = "words";
     state.wordFilter = "all";
     renderCurriculum();
@@ -1773,7 +1846,8 @@ function bindEvents() {
   $("unitRail").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-unit-id]");
     if (btn) {
-      state.activeUnitId = btn.dataset.unitId;
+      const stage = state.navStage === "senior" ? "senior" : "junior";
+      setStageUnitId(stage, btn.dataset.unitId);
       state.unitSubTab = "words";
       state.wordFilter = "all";
       renderCurriculum();
@@ -1805,10 +1879,13 @@ function bindEvents() {
     }
     const gotoBtn = e.target.closest("[data-goto-unit]");
     if (gotoBtn) {
-      const target = state.curriculum?.units?.find((u) => u.id === gotoBtn.dataset.gotoUnit);
+      const stage = state.navStage === "senior" ? "senior" : "junior";
+      const target = getStageUnits(stage).find((u) => u.id === gotoBtn.dataset.gotoUnit);
       if (target) {
-        state.activeUnitId = target.id;
-        if (state.activeGradeId !== "all" && target.gradeId) state.activeGradeId = target.gradeId;
+        setStageUnitId(stage, target.id);
+        if (getStageGradeId(stage) !== "all" && target.gradeId) {
+          setStageGradeId(stage, target.gradeId);
+        }
         state.unitSubTab = "words";
         state.wordFilter = "all";
         renderCurriculum();
@@ -1835,7 +1912,7 @@ function bindEvents() {
     }
     const mk = e.target.closest("[data-unit-make-card]");
     if (mk) {
-      const unit = state.curriculum?.units?.find((u) => u.id === state.activeUnitId);
+      const unit = getCurrentStageUnit();
       const wObj = unit?.words?.find((x) => x.word.toLowerCase() === mk.dataset.unitMakeCard.toLowerCase());
       const existing = state.cards.find((c) => c.word.toLowerCase() === mk.dataset.unitMakeCard.toLowerCase());
       if (existing) openCardModal(existing);
@@ -1844,20 +1921,24 @@ function bindEvents() {
     }
     const qBtn = e.target.closest("[data-quiz-idx]");
     if (qBtn) {
+      const unit = getCurrentStageUnit();
+      if (!unit) return;
       const qIdx = Number(qBtn.dataset.quizIdx);
       const optIdx = Number(qBtn.dataset.optIdx);
-      state.quizResults[`${state.activeUnitId}_${qIdx}`] = optIdx;
+      state.quizResults[`${unit.id}_${qIdx}`] = optIdx;
       renderCurriculum();
       return;
     }
     if (e.target.closest("#unitBatchSaveBtn")) {
-      const unit = state.curriculum?.units?.find((u) => u.id === state.activeUnitId);
-      saveWholeUnitCards(unit);
+      const unit = getCurrentStageUnit();
+      if (unit) saveWholeUnitCards(unit);
       return;
     }
     if (e.target.closest("#toggleUnitDoneBtn")) {
-      if (state.doneUnits.has(state.activeUnitId)) state.doneUnits.delete(state.activeUnitId);
-      else state.doneUnits.add(state.activeUnitId);
+      const unit = getCurrentStageUnit();
+      if (!unit) return;
+      if (state.doneUnits.has(unit.id)) state.doneUnits.delete(unit.id);
+      else state.doneUnits.add(unit.id);
       saveDoneUnits();
       renderCurriculum();
     }
@@ -1933,11 +2014,12 @@ function bindEvents() {
   $("enResultArea").addEventListener("click", (e) => {
     const jumpUnit = e.target.closest("[data-jump-unit]");
     if (jumpUnit) {
-      const target = state.curriculum?.units?.find((u) => u.id === jumpUnit.dataset.jumpUnit);
-      state.navStage = "junior";
-      state.activeUnitId = jumpUnit.dataset.jumpUnit;
-      if (target && state.activeGradeId !== "all" && target.gradeId) {
-        state.activeGradeId = target.gradeId;
+      const resolved = findUnitAcrossStages(jumpUnit.dataset.jumpUnit, jumpUnit.dataset.jumpStage || "");
+      const targetStage = resolved?.stage || (jumpUnit.dataset.jumpStage === "senior" ? "senior" : "junior");
+      state.navStage = targetStage;
+      setStageUnitId(targetStage, jumpUnit.dataset.jumpUnit);
+      if (resolved?.unit && getStageGradeId(targetStage) !== "all" && resolved.unit.gradeId) {
+        setStageGradeId(targetStage, resolved.unit.gradeId);
       }
       state.unitSubTab = "words";
       state.wordFilter = "all";

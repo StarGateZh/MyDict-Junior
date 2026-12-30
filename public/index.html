@@ -10,9 +10,9 @@
   <link rel="icon" href="/favicon.svg" type="image/svg+xml">
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-  <link rel="manifest" href="/manifest.webmanifest?v=2.0">
+  <link rel="manifest" href="/manifest.webmanifest?v=3.0">
   <title>MyDict · 英语分级复习与微卡片</title>
-  <link rel="stylesheet" href="/styles.css?v=2.0">
+  <link rel="stylesheet" href="/styles.css?v=3.0">
 </head>
 <body>
   <div id="app" class="app-shell">
@@ -47,21 +47,21 @@
         <div class="era-hero">
           <div class="era-hero-top">
             <div>
-              <span class="era-kicker">系统化英语复习 · 初中全套 → 高中衔接</span>
-              <h1 class="era-title" id="navEraTitle">英语课本分级复习导航 · 初中全套</h1>
+              <span class="era-kicker">系统化英语复习 · 音标 + 初中全套 + 高中全套</span>
+              <h1 class="era-title" id="navEraTitle">英语课本分级复习导航 · 初中至高中全套</h1>
               <p class="era-desc" id="navEraDesc">涵盖 48 个国际音标拼读基础与初中三年 6 学期全部核心词汇、大白话语法精讲、经典双语例句与随堂测验，一步连通当代日常与实用表达。</p>
             </div>
             <div class="era-progress-box">
               <div class="era-progress-num" id="navProgressNum">0 / 28 关已复习</div>
               <div class="progress-track"><div class="progress-fill" id="navProgressFill" style="width:0%"></div></div>
-              <div class="era-progress-sub" id="navProgressSub">48 音标 · 824 核心词</div>
+              <div class="era-progress-sub" id="navProgressSub">48 音标 · 2264 核心词（初中 824 + 高中 1440）</div>
             </div>
           </div>
 
           <div class="stage-bar" id="navStageBar" role="tablist" aria-label="学段切换">
             <button type="button" class="stage-btn" data-nav-stage="phonetics" id="stageBtnPhonetics">🔤 音标拼读 (48)</button>
             <button type="button" class="stage-btn active" data-nav-stage="junior" id="stageBtnJunior">📘 初中全套 (28关 · 824词)</button>
-            <button type="button" class="stage-btn" data-nav-stage="senior" id="stageBtnSenior">📗 高中全套 (下期上线)</button>
+            <button type="button" class="stage-btn" data-nav-stage="senior" id="stageBtnSenior">📗 高中全套 (24关 · 1440词)</button>
           </div>
 
           <div id="juniorNavControls">
@@ -72,7 +72,7 @@
                   id="curriculumFindInput"
                   class="mini-input"
                   type="search"
-                  placeholder="速查课本词/语法（如 被动 / cache）"
+                  placeholder="速查 52 关词/语法（如 非谓语 / cache）"
                   aria-label="在课本大纲内查找单词或语法"
                 >
               </div>
@@ -389,6 +389,6 @@ book | 读书、课本 | 预订车票酒店 | 把名字记入预约簿 | 日常"
 
   <div id="toast" class="toast hidden" role="status" aria-live="polite"></div>
 
-  <script type="module" src="/app.js?v=2.0"></script>
+  <script type="module" src="/app.js?v=3.0"></script>
 </body>
 </html>
