@@ -1,0 +1,14 @@
+# Raw Lingoes dictionaries, local SQLite databases, and local backups
+Dict/
+.venv/
+backups/
+__pycache__/
+*.pyc
+.env
+*.db
+*.db-shm
+*.db-wal
+.DS_Store
+
+# Note: compressed seeds in data/*.jsonl.gz and data/starter_microcards.json ARE tracked
+# so DeployVera containers initialize PostgreSQL automatically on first startup.
