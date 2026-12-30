@@ -1,0 +1,111 @@
+{
+  "title": "48 个国际音标与自然拼读基础",
+  "subtitle": "重温标准英式 / 美式核心发音：20 个元音（12 单元音 + 8 双元音）与 28 个辅音，配套大白话口型秘诀、常见字母组合与一键慢速点读。",
+  "rules": [
+    {
+      "title": "1. 开音节（词尾有不发音的 e / 辅元结尾）",
+      "rule": "重读开音节里的元音字母 a, e, i, o, u 直接读「字母本身名称音」，长而饱满。",
+      "examples": "name /neɪm/, he /hiː/, bike /baɪk/, home /həʊm/, use /juːz/"
+    },
+    {
+      "title": "2. 闭音节（元音被辅音“关在中间”）",
+      "rule": "元音后面有辅音关门挡住（且词尾无不发音 e），a/e/i/o/u 读短促干脆的短元音。",
+      "examples": "map /mæp/, pen /pen/, sit /sɪt/, box /bɒks/, bus /bʌs/"
+    },
+    {
+      "title": "3. 清辅音与浊辅音核心对比",
+      "rule": "口型完全一样，把手摸在喉咙（声带）上：清辅音只吹气、声带不震动（p, t, k, f, s）；浊辅音声带必须震动（b, d, g, v, z）。",
+      "examples": "pig/big, ten/pen, coat/goat, leaf/leave, bus/buzz"
+    },
+    {
+      "title": "4. 最常见高频字母组合顺口溜",
+      "rule": "ee/ea 常发 /iː/，oo 常发 /uː/ 或 /ʊ/，ar 发 /ɑː/，or 发 /ɔː/，er/ir/ur 重读常发 /ɜː/，tion/sion 常发 /ʃn/。",
+      "examples": "tea, book, room, car, fork, bird, station"
+    }
+  ],
+  "groups": [
+    {
+      "id": "short_vowels",
+      "name": "短元音 (7)",
+      "desc": "发音短促有力，收口干脆",
+      "items": [
+        {"ipa": "/ɪ/", "hint": "短「衣」，嘴唇微张不拉紧，干脆有力", "patterns": "i, y, e", "words": ["sit", "pig", "big", "city"]},
+        {"ipa": "/e/", "hint": "一指宽微笑口型，短促「哎」音（勿张太大）", "patterns": "e, ea", "words": ["pen", "desk", "bed", "head"]},
+        {"ipa": "/æ/", "hint": "大嘴「哎」，上下齿张开约两指，舌尖抵下齿", "patterns": "a（闭音节）", "words": ["map", "bag", "cat", "apple"]},
+        {"ipa": "/ʌ/", "hint": "放松张嘴短「阿」，声音短平不拖沓", "patterns": "u, o, ou", "words": ["bus", "cup", "love", "sunny"]},
+        {"ipa": "/ɒ/", "hint": "张大嘴含圆「奥」（美音偏开口 /ɑː/）", "patterns": "o, a", "words": ["box", "hot", "clock", "stop"]},
+        {"ipa": "/ʊ/", "hint": "嘴唇微翘拢圆，短促「乌」", "patterns": "oo, u, oul", "words": ["book", "good", "look", "put"]},
+        {"ipa": "/ə/", "hint": "英语使用率最高的「懒人中央元音」，轻声弱读「呃」", "patterns": "非重读 a/e/o/er", "words": ["teacher", "sofa", "about", "banana"]}
+      ]
+    },
+    {
+      "id": "long_vowels",
+      "name": "长元音 (5)",
+      "desc": "带「ː」符号，口腔定型并拉长饱满发音",
+      "items": [
+        {"ipa": "/iː/", "hint": "嘴角向两边拉成微笑状，拉长读清晰「衣」", "patterns": "ee, ea, e, ie", "words": ["see", "tea", "he", "key"]},
+        {"ipa": "/ɜː/", "hint": "舌中部抬起，自然长读「呃」（美音卷舌 /ɜːr/）", "patterns": "er, ir, ur, or", "words": ["bird", "work", "girl", "nurse"]},
+        {"ipa": "/ɑː/", "hint": "张大口发自喉咙深处，长读「啊」", "patterns": "ar, a, al", "words": ["car", "park", "class", "father"]},
+        {"ipa": "/ɔː/", "hint": "双唇拢圆略前突，平稳长读「奥」", "patterns": "or, al, aw, au", "words": ["door", "fork", "walk", "sport"]},
+        {"ipa": "/uː/", "hint": "双唇撮成小圆孔前伸，拉长读「乌」", "patterns": "oo, u, ue, ew", "words": ["room", "blue", "food", "school"]}
+      ]
+    },
+    {
+      "id": "diphthongs",
+      "name": "双元音 (8)",
+      "desc": "前重后轻，从第一个元音平滑过渡到第二个",
+      "items": [
+        {"ipa": "/eɪ/", "hint": "字母 A 的音，从 /e/ 自然滑向 /ɪ/", "patterns": "a_e, ai, ay", "words": ["name", "day", "rain", "wait"]},
+        {"ipa": "/aɪ/", "hint": "字母 I 的音，大嘴「爱」滑向 /ɪ/", "patterns": "i_e, y, igh", "words": ["bike", "my", "night", "like"]},
+        {"ipa": "/ɔɪ/", "hint": "圆唇「奥」滑向「衣」（奥衣）", "patterns": "oi, oy", "words": ["boy", "toy", "voice", "enjoy"]},
+        {"ipa": "/əʊ/", "hint": "字母 O 的音，从中央元音滑向圆唇「乌」（美 /oʊ/）", "patterns": "o_e, oa, ow", "words": ["go", "home", "boat", "window"]},
+        {"ipa": "/aʊ/", "hint": "张大口「啊」滑向圆唇「乌」", "patterns": "ou, ow", "words": ["house", "mouse", "cloud", "now"]},
+        {"ipa": "/ɪə/", "hint": "集中双元音，清晰「衣」滑向轻「呃」", "patterns": "ear, eer, ere", "words": ["ear", "near", "here", "clear"]},
+        {"ipa": "/eə/", "hint": "前元音「哎」滑向轻「呃」", "patterns": "air, are, ear", "words": ["air", "chair", "care", "pear"]},
+        {"ipa": "/ʊə/", "hint": "圆唇「乌」滑向轻「呃」", "patterns": "ure, our", "words": ["sure", "tour", "poor", "cure"]}
+      ]
+    },
+    {
+      "id": "paired_consonants",
+      "name": "清浊成对辅音 (20)",
+      "desc": "每对口型相同：前者声带不震动（清），后者震动（浊）",
+      "items": [
+        {"ipa": "/p/", "hint": "清辅音：双唇紧闭后突然爆破吐气（不加元音「坡」）", "patterns": "p, pp", "words": ["pen", "map", "paper", "apple"]},
+        {"ipa": "/b/", "hint": "浊辅音：双唇紧闭爆破，声带必须震动", "patterns": "b, bb", "words": ["book", "bag", "bus", "rubber"]},
+        {"ipa": "/t/", "hint": "清辅音：舌尖顶住上齿龈吐气弹开", "patterns": "t, tt, ed", "words": ["tea", "desk", "cat", "worked"]},
+        {"ipa": "/d/", "hint": "浊辅音：舌尖顶住上齿龈弹出，声带震动", "patterns": "d, dd, ed", "words": ["door", "day", "good", "played"]},
+        {"ipa": "/k/", "hint": "清辅音：舌根抬起抵软腭突然送气", "patterns": "k, c, ck, ch", "words": ["key", "cat", "clock", "school"]},
+        {"ipa": "/g/", "hint": "浊辅音：舌根抵软腭，声带震动发声", "patterns": "g, gg", "words": ["go", "good", "big", "glass"]},
+        {"ipa": "/f/", "hint": "清辅音：上齿轻咬下唇内侧吹气摩擦", "patterns": "f, ph, gh", "words": ["fast", "fine", "phone", "laugh"]},
+        {"ipa": "/v/", "hint": "浊辅音：上齿轻咬下唇震动声带（勿读成 w！）", "patterns": "v, f(of)", "words": ["very", "live", "save", "five"]},
+        {"ipa": "/θ/", "hint": "清辅音（咬舌音）：舌尖轻放上下齿间吹气（不读成 s！）", "patterns": "th", "words": ["thank", "think", "three", "month"]},
+        {"ipa": "/ð/", "hint": "浊辅音（咬舌音）：舌尖放上下齿间并震动声带（不读成 z/d！）", "patterns": "th", "words": ["this", "that", "father", "weather"]},
+        {"ipa": "/s/", "hint": "清辅音：上下齿轻合，气流从舌尖齿间送出「丝」", "patterns": "s, c(e/i), ss", "words": ["sit", "sun", "city", "bus"]},
+        {"ipa": "/z/", "hint": "浊辅音：口型同 /s/，声带嗡嗡震动", "patterns": "z, s(浊化)", "words": ["zoo", "zero", "is", "nose"]},
+        {"ipa": "/ʃ/", "hint": "清辅音：双唇略前翘，舌面抬起送气「嘘」", "patterns": "sh, ti, ci, s", "words": ["she", "fish", "ship", "station"]},
+        {"ipa": "/ʒ/", "hint": "浊辅音：口型同 /ʃ/，声带震动发「日」软摩擦", "patterns": "s(u/i)", "words": ["usually", "pleasure", "television", "decision"]},
+        {"ipa": "/tʃ/", "hint": "清破擦音：像发中文「吃」但轻短不拖尾", "patterns": "ch, tch", "words": ["chair", "teacher", "watch", "kitchen"]},
+        {"ipa": "/dʒ/", "hint": "浊破擦音：像「知」并伴有声带强震动", "patterns": "j, g(e/i/y), dge", "words": ["job", "orange", "page", "bridge"]},
+        {"ipa": "/tr/", "hint": "清破擦音：圆唇同时由 /t/ 滑向卷舌 /r/（接近「戳」）", "patterns": "tr", "words": ["tree", "train", "try", "street"]},
+        {"ipa": "/dr/", "hint": "浊破擦音：圆唇同时由 /d/ 滑向卷舌 /r/，声带震动", "patterns": "dr", "words": ["dream", "drink", "drive", "dress"]},
+        {"ipa": "/ts/", "hint": "清破擦音：舌尖先顶齿龈再轻吐 /s/（接近轻「次」）", "patterns": "ts, tes", "words": ["cats", "students", "hats", "plates"]},
+        {"ipa": "/dz/", "hint": "浊破擦音：口型同 /ts/，声带震动", "patterns": "ds, des", "words": ["beds", "hands", "friends", "birds"]}
+      ]
+    },
+    {
+      "id": "other_consonants",
+      "name": "鼻音、边音与半元音 (8)",
+      "desc": "鼻腔共鸣、舌边音与流畅过渡辅音",
+      "items": [
+        {"ipa": "/m/", "hint": "闭唇鼻音：双唇闭紧，声音从鼻腔透出「嗯」", "patterns": "m, mm", "words": ["map", "make", "name", "room"]},
+        {"ipa": "/n/", "hint": "前鼻音：嘴微张，舌尖顶住上齿龈，气从鼻腔出", "patterns": "n, nn, kn", "words": ["name", "pen", "know", "sun"]},
+        {"ipa": "/ŋ/", "hint": "后鼻音：舌后部抬高抵软腭，鼻腔深处哼鸣", "patterns": "ng, n(k/g)", "words": ["sing", "morning", "long", "think"]},
+        {"ipa": "/l/", "hint": "词前读清晰「乐」，词尾舌尖抵上齿龈轻抬（如 ball/school）", "patterns": "l, ll", "words": ["live", "look", "ball", "apple"]},
+        {"ipa": "/r/", "hint": "卷舌摩擦音：舌尖向后上方微卷但不碰口腔顶（勿发成 z！）", "patterns": "r, rr, wr", "words": ["read", "run", "ruler", "write"]},
+        {"ipa": "/h/", "hint": "清擦音：张口像呵气暖手，声带不震动", "patterns": "h, wh(o)", "words": ["home", "hat", "happy", "who"]},
+        {"ipa": "/w/", "hint": "双唇先收圆前突出「乌」后迅速滑向后面元音（勿咬唇！）", "patterns": "w, wh, u(q后)", "words": ["wait", "window", "water", "quick"]},
+        {"ipa": "/j/", "hint": "硬腭半元音：嘴角微平咧发轻「耶」迅速滑开", "patterns": "y", "words": ["yes", "you", "yellow", "year"]}
+      ]
+    }
+  ]
+}

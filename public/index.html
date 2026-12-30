@@ -11,7 +11,7 @@
   <link rel="icon" href="/favicon.ico" sizes="32x32">
   <link rel="apple-touch-icon" href="/apple-touch-icon.png">
   <link rel="manifest" href="/manifest.webmanifest">
-  <title>MyDict Junior · 1990 初级英语复习导航与微卡片</title>
+  <title>MyDict · 英语分级复习与微卡片</title>
   <link rel="stylesheet" href="/styles.css">
 </head>
 <body>
@@ -20,7 +20,7 @@
       <div class="topbar-inner">
         <div class="brand" role="button" tabindex="0" id="brandHomeBtn" title="返回复习导航首页">
           <span class="brand-mark">M</span>
-          <span class="brand-text">MyDict <small>1990复习</small></span>
+          <span class="brand-text">MyDict <small>分级复习</small></span>
         </div>
 
         <nav class="nav-tabs" aria-label="主功能切换">
@@ -42,22 +42,44 @@
     </header>
 
     <main class="main-wrap">
-      <!-- View 0: 1990s Fuzhou Junior English Review Navigator -->
+      <!-- View 0: Staged English Review Navigator (Phonetics + Full Junior High, Senior High next) -->
       <section id="view-nav" class="view active">
         <div class="era-hero">
           <div class="era-hero-top">
             <div>
-              <span class="era-kicker">致 1977 年福州校园记忆 · 零门槛重温</span>
-              <h1 class="era-title" id="navEraTitle">1990 初中英语时光机 · 词句语法复习导航</h1>
-              <p class="era-desc" id="navEraDesc">从当年初一「This is a pen」与字母音标出发，按 6 个阶梯顺一遍基础词汇、核心时态语法与例句，再平滑连上今日工作与电脑生活新义。</p>
+              <span class="era-kicker">系统化英语复习 · 初中全套 → 高中衔接</span>
+              <h1 class="era-title" id="navEraTitle">英语课本分级复习导航 · 初中全套</h1>
+              <p class="era-desc" id="navEraDesc">涵盖 48 个国际音标拼读基础与初中三年 6 学期全部核心词汇、大白话语法精讲、经典双语例句与随堂测验，一步连通当代日常与实用表达。</p>
             </div>
             <div class="era-progress-box">
-              <div class="era-progress-num" id="navProgressNum">0 / 6 关已复习</div>
+              <div class="era-progress-num" id="navProgressNum">0 / 28 关已复习</div>
               <div class="progress-track"><div class="progress-fill" id="navProgressFill" style="width:0%"></div></div>
+              <div class="era-progress-sub" id="navProgressSub">48 音标 · 824 核心词</div>
             </div>
           </div>
 
-          <div class="unit-rail" id="unitRail" role="tablist" aria-label="复习关卡切换"></div>
+          <div class="stage-bar" id="navStageBar" role="tablist" aria-label="学段切换">
+            <button type="button" class="stage-btn" data-nav-stage="phonetics" id="stageBtnPhonetics">🔤 音标拼读 (48)</button>
+            <button type="button" class="stage-btn active" data-nav-stage="junior" id="stageBtnJunior">📘 初中全套 (28关 · 824词)</button>
+            <button type="button" class="stage-btn" data-nav-stage="senior" id="stageBtnSenior">📗 高中全套 (下期上线)</button>
+          </div>
+
+          <div id="juniorNavControls">
+            <div class="grade-bar-wrap">
+              <div class="grade-bar" id="gradeBar" role="tablist" aria-label="学期筛选"></div>
+              <div class="curriculum-find-wrap">
+                <input
+                  id="curriculumFindInput"
+                  class="mini-input"
+                  type="search"
+                  placeholder="速查课本词/语法（如 被动 / cache）"
+                  aria-label="在课本大纲内查找单词或语法"
+                >
+              </div>
+            </div>
+            <div id="curriculumFindResults" class="find-jump-box hidden"></div>
+            <div class="unit-rail" id="unitRail" role="tablist" aria-label="复习关卡切换"></div>
+          </div>
         </div>
 
         <div id="unitStage" class="unit-stage"></div>
@@ -111,7 +133,7 @@
               id="zhSearchInput"
               class="search-input"
               type="search"
-              placeholder="输入汉字或词语（如 切磋 / 学习 / 榕城）..."
+              placeholder="输入汉字或词语（如 切磋 / 学习 / 温故知新）..."
               aria-label="汉语词典输入"
             >
             <button type="button" id="zhClearBtn" class="clear-btn hidden" aria-label="清空">✕</button>
@@ -123,12 +145,12 @@
 
         <div id="zhEmptyState" class="empty-hero">
           <p class="hero-title">汉语字词典</p>
-          <p class="hero-sub">收录《现代汉语词典》《超级新华字典》，中英双语切换随时对照。</p>
+          <p class="hero-sub">收录《现代汉语词典》，中英双语切换随时对照。</p>
           <div class="sample-chips" id="zhSampleChips">
             <button type="button" class="chip" data-q="学">学</button>
             <button type="button" class="chip" data-q="切磋">切磋</button>
             <button type="button" class="chip" data-q="温故知新">温故知新</button>
-            <button type="button" class="chip" data-q="福州">福州</button>
+            <button type="button" class="chip" data-q="勤学">勤学</button>
           </div>
         </div>
 
@@ -357,7 +379,7 @@ book | 读书、课本 | 预订车票酒店 | 把名字记入预约簿 | 日常"
   <div id="authOverlay" class="auth-overlay hidden">
     <form id="authForm" class="auth-box">
       <div class="brand-mark lg">M</div>
-      <h2>MyDict Junior 访问解锁</h2>
+      <h2>MyDict · 英语复习站访问解锁</h2>
       <p class="muted">已开启私人访问保护，请输入密码后进入复习站。</p>
       <input id="authPasswordInput" type="password" class="search-input" placeholder="输入访问密码" required>
       <p id="authErrorMsg" class="error-text hidden"></p>

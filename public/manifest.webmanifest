@@ -1,7 +1,7 @@
 {
-  "name": "MyDict Junior · 1990 初级英语复习与微卡片",
+  "name": "MyDict · 英语分级复习与微卡片",
   "short_name": "英语复习",
-  "description": "面向 1990 年代初中英语教材重温的零广告词典、语法例句导航与 SM-2 微卡片站",
+  "description": "涵盖国际音标、初中全套语法词句与高中衔接复习的零广告双语词典与 SM-2 微卡片站",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#f8f6f2",

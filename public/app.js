@@ -1,5 +1,10 @@
 const state = {
   view: "nav",
+  navStage: "junior",
+  activeGradeId: "j1a",
+  wordViewMode: "cards",
+  wordFilter: "all",
+  curriculumFindQuery: "",
   cardsSub: "review",
   curriculum: null,
   activeUnitId: "u1",
@@ -292,15 +297,19 @@ function switchView(view, updateUrlState = true) {
   }
 }
 
-/* ==================== 1990 Junior Review Navigator ==================== */
+/* ==================== Staged English Review Navigator ==================== */
 async function loadCurriculum() {
   try {
     const data = await apiFetch("/api/curriculum");
     state.curriculum = data;
     if (data.eraTitle) $("navEraTitle").textContent = data.eraTitle;
     if (data.eraDesc) $("navEraDesc").textContent = data.eraDesc;
-    if (!data.units?.some((u) => u.id === state.activeUnitId) && data.units?.length) {
-      state.activeUnitId = data.units[0].id;
+    const activeUnit = data.units?.find((u) => u.id === state.activeUnitId) || data.units?.[0];
+    if (activeUnit) {
+      state.activeUnitId = activeUnit.id;
+      if (state.activeGradeId !== "all" && activeUnit.gradeId) {
+        state.activeGradeId = activeUnit.gradeId;
+      }
     }
     renderCurriculum();
   } catch (err) {
@@ -308,6 +317,169 @@ async function loadCurriculum() {
       $("unitStage").innerHTML = `<div class="notice-banner">${escapeHtml(err.message)}</div>`;
     }
   }
+}
+
+function renderPhoneticsStage(data) {
+  const ph = data.phonetics || { rules: [], groups: [] };
+  const rulesHtml = (ph.rules || [])
+    .map(
+      (r) => `
+      <article class="grammar-card">
+        <h3>${escapeHtml(r.title)}</h3>
+        <p class="grammar-rule">${escapeHtml(r.rule)}</p>
+        <div class="grammar-patterns"><div>示例：${escapeHtml(r.examples)}</div></div>
+      </article>
+    `
+    )
+    .join("");
+
+  const groupsHtml = (ph.groups || [])
+    .map(
+      (g) => `
+      <div class="phonetics-group">
+        <div class="phonetics-group-head">
+          <h3>${escapeHtml(g.name)}</h3>
+          <span class="muted">${escapeHtml(g.desc || "")}</span>
+        </div>
+        <div class="phonetics-grid">
+          ${(g.items || [])
+            .map(
+              (item) => `
+              <article class="ipa-card">
+                <div class="ipa-top">
+                  <span class="ipa-symbol">${escapeHtml(item.ipa)}</span>
+                  <span class="ipa-patterns">${escapeHtml(item.patterns)}</span>
+                </div>
+                <p class="ipa-hint">${escapeHtml(item.hint)}</p>
+                <div class="ipa-words">
+                  ${(item.words || [])
+                    .map(
+                      (word) => `
+                      <span class="ipa-word-pill">
+                        <button type="button" class="ipa-word-link" data-lookup-word="${escapeHtml(word)}" title="查看词典">${escapeHtml(word)}</button>
+                        <button type="button" class="audio-mini" data-speak-word="${escapeHtml(word)}" data-accent="us" title="美音朗读">🔊</button>
+                        <button type="button" class="audio-mini" data-speak-word="${escapeHtml(word)}" data-accent="us" data-speed="slow" title="慢速朗读">🐢</button>
+                      </span>
+                    `
+                    )
+                    .join("")}
+                </div>
+              </article>
+            `
+            )
+            .join("")}
+        </div>
+      </div>
+    `
+    )
+    .join("");
+
+  return `
+    <div class="unit-card">
+      <div class="unit-card-head">
+        <div>
+          <span class="unit-era-badge">音标入门 · 48 个国际音标全覆盖</span>
+          <h2 class="unit-head-title">${escapeHtml(ph.title || "48 个国际音标与自然拼读基础")}</h2>
+          <p class="muted" style="margin:0;font-size:13px;">${escapeHtml(ph.subtitle || "")}</p>
+        </div>
+        <div class="unit-actions">
+          <button type="button" class="primary-btn" data-back-junior="1">开始第 1 关：初一上 →</button>
+        </div>
+      </div>
+
+      ${groupsHtml}
+
+      <h3 class="phonetics-rules-heading">自然拼读 4 条高频规律</h3>
+      <div class="grammar-list">${rulesHtml}</div>
+    </div>
+  `;
+}
+
+function renderSeniorPreviewStage(data) {
+  const sp = data.seniorPreview || {};
+  const modulesHtml = (sp.plannedModules || [])
+    .map(
+      (m) => `
+      <article class="grammar-card">
+        <h3>${escapeHtml(m.name)}</h3>
+        <p class="grammar-rule" style="margin:0;">${escapeHtml(m.topics)}</p>
+      </article>
+    `
+    )
+    .join("");
+
+  return `
+    <div class="unit-card">
+      <div class="unit-card-head">
+        <div>
+          <span class="unit-era-badge">第二阶段路线图</span>
+          <h2 class="unit-head-title">${escapeHtml(sp.title || "高中英语全套复习（高一至高三）")}</h2>
+          <p class="muted" style="margin:0;font-size:13px;">${escapeHtml(sp.subtitle || "")}</p>
+        </div>
+        <div class="unit-actions">
+          <button type="button" class="ghost-btn" data-back-phonetics="1">复习 48 个音标</button>
+          <button type="button" class="primary-btn" data-back-junior="1">继续复习初中 28 关</button>
+        </div>
+      </div>
+      <div class="grammar-list">${modulesHtml}</div>
+    </div>
+  `;
+}
+
+function renderCurriculumFindResults(data) {
+  const box = $("curriculumFindResults");
+  if (!box) return;
+  const q = state.curriculumFindQuery.trim().toLowerCase();
+  if (!q || !data?.units?.length) {
+    box.classList.add("hidden");
+    box.innerHTML = "";
+    return;
+  }
+
+  const hits = [];
+  for (const u of data.units) {
+    const matchedWord = (u.words || []).find(
+      (w) =>
+        w.word.toLowerCase().includes(q) ||
+        w.old_meaning.toLowerCase().includes(q) ||
+        w.new_meaning.toLowerCase().includes(q)
+    );
+    const matchedGrammar = (u.grammar || []).find(
+      (g) => g.title.toLowerCase().includes(q) || g.plainRule.toLowerCase().includes(q)
+    );
+    if (
+      u.title.toLowerCase().includes(q) ||
+      u.subtitle.toLowerCase().includes(q) ||
+      matchedWord ||
+      matchedGrammar
+    ) {
+      hits.push({
+        unit: u,
+        reason: matchedWord
+          ? `词：${matchedWord.word}`
+          : matchedGrammar
+          ? `语法：${matchedGrammar.title.replace(/^\d+\.\s*/, "")}`
+          : u.title,
+      });
+    }
+    if (hits.length >= 12) break;
+  }
+
+  box.classList.remove("hidden");
+  if (!hits.length) {
+    box.innerHTML = `<span class="muted">课本大纲内未匹配到 “${escapeHtml(state.curriculumFindQuery.trim())}”，可前往「英语查词」查 45 万词库。</span>`;
+    return;
+  }
+  box.innerHTML = hits
+    .map(
+      (h) => `
+      <button type="button" class="chip find-chip" data-find-unit="${escapeHtml(h.unit.id)}">
+        <b>${escapeHtml(h.unit.gradeLabel)} · ${escapeHtml(h.unit.step)}</b>
+        <span>${escapeHtml(h.reason)}</span>
+      </button>
+    `
+    )
+    .join("");
 }
 
 function renderCurriculum() {
@@ -318,8 +490,61 @@ function renderCurriculum() {
   const doneCount = data.units.filter((u) => state.doneUnits.has(u.id)).length;
   $("navProgressNum").textContent = `${doneCount} / ${total} 关已复习`;
   $("navProgressFill").style.width = `${Math.round((doneCount / total) * 100)}%`;
+  const subEl = $("navProgressSub");
+  if (subEl) {
+    const phCount = (data.phonetics?.groups || []).reduce((acc, g) => acc + (g.items?.length || 0), 0) || 48;
+    subEl.textContent = `${phCount} 音标 · ${data.totalWords || 0} 核心词`;
+  }
 
-  $("unitRail").innerHTML = data.units
+  const stageJuniorBtn = $("stageBtnJunior");
+  if (stageJuniorBtn) {
+    stageJuniorBtn.textContent = `📘 初中全套 (${total}关 · ${data.totalWords || 0}词)`;
+  }
+
+  document.querySelectorAll("[data-nav-stage]").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.navStage === state.navStage);
+  });
+  $("juniorNavControls")?.classList.toggle("hidden", state.navStage !== "junior");
+
+  if (state.navStage === "phonetics") {
+    $("unitStage").innerHTML = renderPhoneticsStage(data);
+    return;
+  }
+  if (state.navStage === "senior") {
+    $("unitStage").innerHTML = renderSeniorPreviewStage(data);
+    return;
+  }
+
+  // Junior High semester tabs
+  const grades = data.grades || [];
+  const gradeBarEl = $("gradeBar");
+  if (gradeBarEl) {
+    const gradePills = grades.map((g) => {
+      const gUnits = data.units.filter((u) => u.gradeId === g.id);
+      const gDone = gUnits.filter((u) => state.doneUnits.has(u.id)).length;
+      const isAct = state.activeGradeId === g.id;
+      return `
+        <button type="button" class="grade-pill ${isAct ? "active" : ""}" data-grade-id="${escapeHtml(g.id)}" title="${escapeHtml(g.desc || "")}">
+          ${escapeHtml(g.label)} <small>${gDone}/${gUnits.length}</small>
+        </button>
+      `;
+    });
+    gradePills.push(`
+      <button type="button" class="grade-pill ${state.activeGradeId === "all" ? "active" : ""}" data-grade-id="all">
+        全部 <small>${total}</small>
+      </button>
+    `);
+    gradeBarEl.innerHTML = gradePills.join("");
+  }
+
+  renderCurriculumFindResults(data);
+
+  const visibleUnits =
+    state.activeGradeId === "all"
+      ? data.units
+      : data.units.filter((u) => u.gradeId === state.activeGradeId);
+
+  $("unitRail").innerHTML = visibleUnits
     .map((u) => {
       const isActive = u.id === state.activeUnitId;
       const isDone = state.doneUnits.has(u.id);
@@ -332,46 +557,124 @@ function renderCurriculum() {
     })
     .join("");
 
-  const unit = data.units.find((u) => u.id === state.activeUnitId) || data.units[0];
+  const unitIdx = data.units.findIndex((u) => u.id === state.activeUnitId);
+  const unit = (unitIdx >= 0 ? data.units[unitIdx] : data.units[0]);
+  const prevUnit = unitIdx > 0 ? data.units[unitIdx - 1] : null;
+  const nextUnit = unitIdx >= 0 && unitIdx < data.units.length - 1 ? data.units[unitIdx + 1] : null;
   const isDone = state.doneUnits.has(unit.id);
   const savedSet = new Set(state.cards.map((c) => c.word.trim().toLowerCase()));
 
   let subHtml = "";
   if (state.unitSubTab === "words") {
-    subHtml = `
-      <div class="junior-words-grid">
-        ${unit.words
-          .map((w) => {
-            const exists = savedSet.has(w.word.toLowerCase());
-            return `
-              <article class="junior-word-card">
-                <div class="junior-word-top">
-                  <div class="junior-word-main">
-                    <strong>${escapeHtml(w.word)}</strong>
-                    <small>${escapeHtml(w.pos)}</small>
-                  </div>
-                  <div class="junior-audio-group">
-                    <button type="button" class="audio-btn" data-speak-word="${escapeHtml(w.word)}" data-accent="us">🔊 美</button>
-                    <button type="button" class="audio-btn" data-speak-word="${escapeHtml(w.word)}" data-accent="uk">🔊 英</button>
-                    <button type="button" class="audio-btn" data-speak-word="${escapeHtml(w.word)}" data-accent="us" data-speed="slow">🐢 慢</button>
-                  </div>
-                </div>
-                <div class="junior-word-bridge">
-                  ${escapeHtml(w.old_meaning)} → <b>${escapeHtml(w.new_meaning)}</b>
-                </div>
-                <div class="junior-word-mnemonic">${escapeHtml(w.mnemonic)}</div>
-                <div class="junior-word-foot">
-                  <button type="button" class="tiny-btn" data-lookup-word="${escapeHtml(w.word)}">查详尽词典</button>
-                  <button type="button" class="tiny-btn" data-unit-make-card="${escapeHtml(w.word)}">
-                    ${exists ? "✓ 已在卡库" : "+ 制为微卡片"}
-                  </button>
-                </div>
-              </article>
-            `;
-          })
-          .join("")}
+    const allWords = unit.words || [];
+    const filteredWords = allWords.filter((w) => {
+      if (state.wordFilter === "bridge") return (w.tags || "").includes("旧词新意");
+      if (state.wordFilter === "unsaved") return !savedSet.has(w.word.toLowerCase());
+      return true;
+    });
+    const bridgeCount = allWords.filter((w) => (w.tags || "").includes("旧词新意")).length;
+    const unsavedCount = allWords.filter((w) => !savedSet.has(w.word.toLowerCase())).length;
+
+    const wordsToolbar = `
+      <div class="words-toolbar">
+        <div class="words-filter-pills">
+          <button type="button" class="tiny-pill ${state.wordFilter === "all" ? "active" : ""}" data-word-filter="all">全部 (${allWords.length})</button>
+          ${bridgeCount > 0 ? `<button type="button" class="tiny-pill ${state.wordFilter === "bridge" ? "active" : ""}" data-word-filter="bridge">旧词新意 (${bridgeCount})</button>` : ""}
+          <button type="button" class="tiny-pill ${state.wordFilter === "unsaved" ? "active" : ""}" data-word-filter="unsaved">待收卡 (${unsavedCount})</button>
+        </div>
+        <div class="seg-control compact">
+          <button type="button" class="seg-btn ${state.wordViewMode === "cards" ? "active" : ""}" data-word-view="cards">卡片模式</button>
+          <button type="button" class="seg-btn ${state.wordViewMode === "table" ? "active" : ""}" data-word-view="table">紧凑词表</button>
+        </div>
       </div>
     `;
+
+    if (filteredWords.length === 0) {
+      subHtml = `${wordsToolbar}<div class="dict-panel muted">当前筛选下暂无词汇，可点击「全部」查看本关完整词表。</div>`;
+    } else if (state.wordViewMode === "table") {
+      subHtml = `
+        ${wordsToolbar}
+        <div class="compact-word-table-wrap">
+          <table class="compact-word-table">
+            <thead>
+              <tr>
+                <th>单词 / 音标</th>
+                <th>基础义 → 拓展义</th>
+                <th>发音</th>
+                <th>操作</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${filteredWords
+                .map((w) => {
+                  const exists = savedSet.has(w.word.toLowerCase());
+                  return `
+                    <tr>
+                      <td>
+                        <button type="button" class="table-word-btn" data-lookup-word="${escapeHtml(w.word)}">${escapeHtml(w.word)}</button>
+                        <small class="muted">${escapeHtml(w.pos)}</small>
+                        ${w.phonetic ? `<div class="ipa-inline">/${escapeHtml(w.phonetic)}/</div>` : ""}
+                      </td>
+                      <td>
+                        <div>${escapeHtml(w.old_meaning)} → <b>${escapeHtml(w.new_meaning)}</b></div>
+                        <div class="muted" style="font-size:12px;">${escapeHtml(w.mnemonic)}</div>
+                      </td>
+                      <td>
+                        <div class="junior-audio-group">
+                          <button type="button" class="audio-btn" data-speak-word="${escapeHtml(w.word)}" data-accent="us">美</button>
+                          <button type="button" class="audio-btn" data-speak-word="${escapeHtml(w.word)}" data-accent="uk">英</button>
+                          <button type="button" class="audio-btn" data-speak-word="${escapeHtml(w.word)}" data-accent="us" data-speed="slow">🐢</button>
+                        </div>
+                      </td>
+                      <td>
+                        <button type="button" class="tiny-btn" data-unit-make-card="${escapeHtml(w.word)}">${exists ? "✓ 已在卡" : "+ 制卡"}</button>
+                      </td>
+                    </tr>
+                  `;
+                })
+                .join("")}
+            </tbody>
+          </table>
+        </div>
+      `;
+    } else {
+      subHtml = `
+        ${wordsToolbar}
+        <div class="junior-words-grid">
+          ${filteredWords
+            .map((w) => {
+              const exists = savedSet.has(w.word.toLowerCase());
+              return `
+                <article class="junior-word-card">
+                  <div class="junior-word-top">
+                    <div class="junior-word-main">
+                      <strong>${escapeHtml(w.word)}</strong>
+                      <small>${escapeHtml(w.pos)}</small>
+                      ${w.phonetic ? `<span class="ipa-inline">/${escapeHtml(w.phonetic)}/</span>` : ""}
+                    </div>
+                    <div class="junior-audio-group">
+                      <button type="button" class="audio-btn" data-speak-word="${escapeHtml(w.word)}" data-accent="us">🔊 美</button>
+                      <button type="button" class="audio-btn" data-speak-word="${escapeHtml(w.word)}" data-accent="uk">🔊 英</button>
+                      <button type="button" class="audio-btn" data-speak-word="${escapeHtml(w.word)}" data-accent="us" data-speed="slow">🐢 慢</button>
+                    </div>
+                  </div>
+                  <div class="junior-word-bridge">
+                    ${escapeHtml(w.old_meaning)} → <b>${escapeHtml(w.new_meaning)}</b>
+                  </div>
+                  <div class="junior-word-mnemonic">${escapeHtml(w.mnemonic)}</div>
+                  <div class="junior-word-foot">
+                    <button type="button" class="tiny-btn" data-lookup-word="${escapeHtml(w.word)}">查详尽词典</button>
+                    <button type="button" class="tiny-btn" data-unit-make-card="${escapeHtml(w.word)}">
+                      ${exists ? "✓ 已在卡库" : "+ 制为微卡片"}
+                    </button>
+                  </div>
+                </article>
+              `;
+            })
+            .join("")}
+        </div>
+      `;
+    }
   } else if (state.unitSubTab === "grammar") {
     subHtml = `
       <div class="grammar-list">
@@ -476,6 +779,15 @@ function renderCurriculum() {
       </div>
 
       ${subHtml}
+
+      <div class="unit-pager-foot">
+        <div>
+          ${prevUnit ? `<button type="button" class="ghost-btn" data-goto-unit="${escapeHtml(prevUnit.id)}">← ${escapeHtml(prevUnit.step)}：${escapeHtml(prevUnit.title.split("：")[0])}</button>` : ""}
+        </div>
+        <div>
+          ${nextUnit ? `<button type="button" class="primary-btn" data-goto-unit="${escapeHtml(nextUnit.id)}">下一关 (${escapeHtml(nextUnit.step)}) →</button>` : ""}
+        </div>
+      </div>
     </div>
   `;
 }
@@ -570,7 +882,7 @@ function renderEnResult() {
     html += `
       <div class="junior-hint-banner">
         <div>
-          <strong>📚 1990 课本温习关联（${escapeHtml(jh.step)}）</strong>：
+          <strong>📚 课本分级关联（${escapeHtml(jh.gradeLabel ? `${jh.gradeLabel} · ${jh.step}` : jh.step)}）</strong>：
           ${escapeHtml(jh.old_meaning)} → <b>${escapeHtml(jh.new_meaning)}</b>
           ${jh.example ? `<div class="muted" style="margin-top:2px;">例句：${escapeHtml(jh.example)}</div>` : ""}
         </div>
@@ -1414,16 +1726,96 @@ function bindEvents() {
   $("tabBtnCards").addEventListener("click", () => switchView("cards"));
 
   // Curriculum Navigator clicks
+  $("navStageBar")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-nav-stage]");
+    if (btn) {
+      state.navStage = btn.dataset.navStage;
+      renderCurriculum();
+    }
+  });
+
+  $("gradeBar")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-grade-id]");
+    if (!btn) return;
+    state.activeGradeId = btn.dataset.gradeId;
+    if (state.activeGradeId !== "all") {
+      const firstInGrade = state.curriculum?.units?.find((u) => u.gradeId === state.activeGradeId);
+      if (firstInGrade) {
+        const curr = state.curriculum?.units?.find((u) => u.id === state.activeUnitId);
+        if (!curr || curr.gradeId !== state.activeGradeId) {
+          state.activeUnitId = firstInGrade.id;
+          state.unitSubTab = "words";
+          state.wordFilter = "all";
+        }
+      }
+    }
+    renderCurriculum();
+  });
+
+  $("curriculumFindInput")?.addEventListener("input", (e) => {
+    state.curriculumFindQuery = e.target.value;
+    renderCurriculumFindResults(state.curriculum);
+  });
+
+  $("curriculumFindResults")?.addEventListener("click", (e) => {
+    const btn = e.target.closest("[data-find-unit]");
+    if (!btn) return;
+    const unit = state.curriculum?.units?.find((u) => u.id === btn.dataset.findUnit);
+    if (!unit) return;
+    state.navStage = "junior";
+    state.activeUnitId = unit.id;
+    if (state.activeGradeId !== "all" && unit.gradeId) state.activeGradeId = unit.gradeId;
+    state.unitSubTab = "words";
+    state.wordFilter = "all";
+    renderCurriculum();
+  });
+
   $("unitRail").addEventListener("click", (e) => {
     const btn = e.target.closest("[data-unit-id]");
     if (btn) {
       state.activeUnitId = btn.dataset.unitId;
       state.unitSubTab = "words";
+      state.wordFilter = "all";
       renderCurriculum();
     }
   });
 
   $("unitStage").addEventListener("click", (e) => {
+    if (e.target.closest("[data-back-junior]")) {
+      state.navStage = "junior";
+      renderCurriculum();
+      return;
+    }
+    if (e.target.closest("[data-back-phonetics]")) {
+      state.navStage = "phonetics";
+      renderCurriculum();
+      return;
+    }
+    const wordViewBtn = e.target.closest("[data-word-view]");
+    if (wordViewBtn) {
+      state.wordViewMode = wordViewBtn.dataset.wordView;
+      renderCurriculum();
+      return;
+    }
+    const wordFilterBtn = e.target.closest("[data-word-filter]");
+    if (wordFilterBtn) {
+      state.wordFilter = wordFilterBtn.dataset.wordFilter;
+      renderCurriculum();
+      return;
+    }
+    const gotoBtn = e.target.closest("[data-goto-unit]");
+    if (gotoBtn) {
+      const target = state.curriculum?.units?.find((u) => u.id === gotoBtn.dataset.gotoUnit);
+      if (target) {
+        state.activeUnitId = target.id;
+        if (state.activeGradeId !== "all" && target.gradeId) state.activeGradeId = target.gradeId;
+        state.unitSubTab = "words";
+        state.wordFilter = "all";
+        renderCurriculum();
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      }
+      return;
+    }
     const subBtn = e.target.closest("[data-unit-sub]");
     if (subBtn) {
       state.unitSubTab = subBtn.dataset.unitSub;
@@ -1541,8 +1933,14 @@ function bindEvents() {
   $("enResultArea").addEventListener("click", (e) => {
     const jumpUnit = e.target.closest("[data-jump-unit]");
     if (jumpUnit) {
+      const target = state.curriculum?.units?.find((u) => u.id === jumpUnit.dataset.jumpUnit);
+      state.navStage = "junior";
       state.activeUnitId = jumpUnit.dataset.jumpUnit;
+      if (target && state.activeGradeId !== "all" && target.gradeId) {
+        state.activeGradeId = target.gradeId;
+      }
       state.unitSubTab = "words";
+      state.wordFilter = "all";
       switchView("nav");
       renderCurriculum();
       return;

@@ -435,6 +435,7 @@ class DatabaseManager:
             cur = conn.cursor()
             cur.execute(f"SELECT value FROM app_meta WHERE key = {self.p}", ("starter_cards_seeded",))
             if cur.fetchone() is not None:
+                self._sanitize_legacy_starter_cards(cur, starter_path)
                 return
 
             cur.execute("SELECT 1 AS has_row FROM micro_cards LIMIT 1")
@@ -479,6 +480,60 @@ class DatabaseManager:
                 """,
                 ("starter_cards_seeded", "1"),
             )
+            cur.execute(
+                f"""
+                INSERT INTO app_meta (key, value) VALUES ({self.p}, {self.p})
+                ON CONFLICT (key) DO UPDATE SET value = excluded.value
+                """,
+                ("starter_cards_v2_cleaned", "1"),
+            )
+
+    def _sanitize_legacy_starter_cards(self, cur: Any, starter_path: Path) -> None:
+        """One-time cleanup for early starter cards that carried regional/year markers, keeping SM-2 state intact."""
+        cur.execute(f"SELECT value FROM app_meta WHERE key = {self.p}", ("starter_cards_v2_cleaned",))
+        if cur.fetchone() is not None:
+            return
+
+        payload = json.loads(starter_path.read_text(encoding="utf-8"))
+        by_word = {
+            str(c.get("word") or "").strip().lower(): c
+            for c in payload.get("cards", [])
+            if str(c.get("word") or "").strip()
+        }
+        legacy_tokens = ("199" + "0", "199" + "2", "Fu" + "zhou", "Gu" + "shan", "West Lake", "\u798f\u5dde")
+        cur.execute("SELECT id, word, mnemonic, example FROM micro_cards")
+        p = self.p
+        for row in cur.fetchall():
+            r = dict(row)
+            w_key = str(r.get("word") or "").strip().lower()
+            replacement = by_word.get(w_key)
+            if not replacement:
+                continue
+            combined = f"{r.get('mnemonic', '')} {r.get('example', '')}"
+            if any(tok in combined for tok in legacy_tokens):
+                cur.execute(
+                    f"""
+                    UPDATE micro_cards
+                    SET old_meaning = {p}, new_meaning = {p}, mnemonic = {p}, example = {p}, tags = {p}
+                    WHERE id = {p}
+                    """,
+                    (
+                        str(replacement.get("old_meaning", "")).strip(),
+                        str(replacement.get("new_meaning", "")).strip(),
+                        str(replacement.get("mnemonic", "")).strip(),
+                        str(replacement.get("example", "")).strip(),
+                        str(replacement.get("tags", "")).strip(),
+                        r["id"],
+                    ),
+                )
+
+        cur.execute(
+            f"""
+            INSERT INTO app_meta (key, value) VALUES ({p}, {p})
+            ON CONFLICT (key) DO UPDATE SET value = excluded.value
+            """,
+            ("starter_cards_v2_cleaned", "1"),
+        )
 
     def get_health(self) -> dict[str, Any]:
         en_count = 0

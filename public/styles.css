@@ -1367,10 +1367,308 @@ button, input, textarea, select {
   }
 }
 
-/* ==================== 1990 Junior Review Navigator & Accessibility ==================== */
+/* ==================== Staged English Review Navigator & Accessibility ==================== */
 .font-btn {
   font-weight: 700;
   font-size: 14px;
+}
+
+.era-progress-sub {
+  font-size: 11px;
+  color: var(--text-muted);
+  margin-top: 5px;
+}
+
+.stage-bar {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.stage-btn {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border-radius: 99px;
+  padding: 7px 14px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.stage-btn.active {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+}
+
+.grade-bar-wrap {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.grade-bar {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.grade-pill {
+  border: 1px solid var(--border);
+  background: var(--bg);
+  border-radius: 9px;
+  padding: 5px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.grade-pill small {
+  color: var(--text-muted);
+  font-weight: 500;
+  margin-left: 2px;
+}
+
+.grade-pill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.grade-pill.active small {
+  color: var(--accent);
+}
+
+.curriculum-find-wrap {
+  min-width: 240px;
+  flex: 1 1 260px;
+  max-width: 340px;
+}
+
+.curriculum-find-wrap .mini-input {
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.find-jump-box {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  padding: 8px 10px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  margin-bottom: 10px;
+}
+
+.find-chip {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+  font-size: 12px;
+}
+
+.words-toolbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+
+.words-filter-pills {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+
+.tiny-pill {
+  border: 1px solid var(--border);
+  background: var(--surface-alt);
+  border-radius: 99px;
+  padding: 4px 10px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tiny-pill.active {
+  background: var(--accent-soft);
+  border-color: var(--accent);
+  color: var(--accent);
+}
+
+.seg-control.compact .seg-btn {
+  padding: 4px 10px;
+  font-size: 12px;
+}
+
+.ipa-inline {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.compact-word-table-wrap {
+  overflow-x: auto;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.compact-word-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 13px;
+}
+
+.compact-word-table th,
+.compact-word-table td {
+  padding: 9px 10px;
+  border-bottom: 1px solid var(--border);
+  text-align: left;
+  vertical-align: top;
+}
+
+.compact-word-table th {
+  background: var(--surface-alt);
+  font-weight: 700;
+  font-size: 12px;
+}
+
+.compact-word-table tr:last-child td {
+  border-bottom: 0;
+}
+
+.table-word-btn {
+  border: 0;
+  background: none;
+  padding: 0;
+  font-weight: 700;
+  font-size: 15px;
+  color: var(--accent);
+  cursor: pointer;
+  margin-right: 4px;
+}
+
+.unit-pager-foot {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+  padding-top: 12px;
+  border-top: 1px solid var(--border);
+}
+
+.phonetics-group {
+  margin-top: 14px;
+}
+
+.phonetics-group-head {
+  display: flex;
+  align-items: baseline;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 8px;
+}
+
+.phonetics-group-head h3 {
+  margin: 0;
+  font-size: 16px;
+}
+
+.phonetics-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  gap: 10px;
+}
+
+.ipa-card {
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.ipa-top {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.ipa-symbol {
+  font-size: 20px;
+  font-weight: 800;
+  color: var(--accent);
+  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+}
+
+.ipa-patterns {
+  font-size: 11px;
+  background: var(--surface-alt);
+  border: 1px solid var(--border);
+  border-radius: 99px;
+  padding: 2px 8px;
+  color: var(--text-muted);
+}
+
+.ipa-hint {
+  margin: 0;
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.ipa-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 2px;
+}
+
+.ipa-word-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 2px 6px;
+}
+
+.ipa-word-link {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--text);
+  cursor: pointer;
+}
+
+.audio-mini {
+  border: 0;
+  background: none;
+  padding: 0 2px;
+  cursor: pointer;
+  font-size: 12px;
+}
+
+.phonetics-rules-heading {
+  margin: 18px 0 10px;
+  font-size: 16px;
 }
 
 .dict-html, .grammar-rule, .sentence-en, .junior-word-bridge {
@@ -1462,6 +1760,8 @@ button, input, textarea, select {
   display: flex;
   flex-direction: column;
   gap: 2px;
+  min-width: 0;
+  overflow: hidden;
   transition: border-color 0.15s, background 0.15s;
 }
 
@@ -1499,6 +1799,7 @@ button, input, textarea, select {
   border-radius: var(--radius);
   padding: 18px;
   box-shadow: var(--shadow);
+  min-width: 0;
 }
 
 .unit-card-head {
@@ -1581,6 +1882,7 @@ button, input, textarea, select {
   display: flex;
   flex-direction: column;
   gap: 8px;
+  min-width: 0;
 }
 
 .junior-word-top {
@@ -1588,12 +1890,15 @@ button, input, textarea, select {
   justify-content: space-between;
   align-items: center;
   gap: 8px;
+  flex-wrap: wrap;
 }
 
 .junior-word-main {
   display: flex;
   align-items: baseline;
   gap: 6px;
+  flex-wrap: wrap;
+  min-width: 0;
 }
 
 .junior-word-main strong {
@@ -1780,8 +2085,22 @@ button, input, textarea, select {
   .era-progress-box {
     width: 100%;
   }
+  .curriculum-find-wrap {
+    width: 100%;
+    max-width: 100%;
+    flex: 1 1 100%;
+  }
+  .junior-words-grid,
+  .phonetics-grid {
+    grid-template-columns: 1fr;
+  }
+  .unit-pager-foot button {
+    max-width: 100%;
+    white-space: normal;
+    text-align: left;
+  }
   .unit-rail {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
   }
   .nav-tab {
     font-size: 12px;
