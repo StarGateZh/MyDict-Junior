@@ -41,7 +41,7 @@ def create_app() -> FastAPI:
         yield
 
     application = FastAPI(
-        title="MyDict Junior · 1990 初级英语复习与微卡片",
+        title="MyDict · 英语分级复习与微卡片",
         lifespan=lifespan,
         docs_url="/docs" if ENABLE_OPENAPI_DOCS else None,
         redoc_url="/redoc" if ENABLE_OPENAPI_DOCS else None,
@@ -68,6 +68,11 @@ def create_app() -> FastAPI:
         is_https = request.url.scheme == "https" or request.headers.get("x-forwarded-proto") == "https"
         if is_https:
             response.headers.setdefault("Strict-Transport-Security", "max-age=31536000; includeSubDomains")
+        if not path.startswith("/api/"):
+            if path.endswith((".png", ".ico", ".svg")):
+                response.headers.setdefault("Cache-Control", "public, max-age=86400")
+            else:
+                response.headers.setdefault("Cache-Control", "no-cache")
         return response
 
     application.include_router(create_api_router(db))
